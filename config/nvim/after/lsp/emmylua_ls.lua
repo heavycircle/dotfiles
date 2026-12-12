@@ -2,14 +2,14 @@
 vim.api.nvim_set_hl(0, "@lsp.type.keyword.lua", { fg = "NONE" })
 vim.api.nvim_set_hl(0, "@lsp.mod.documentation.lua", { link = "Statement" })
 
--- Add luarocks and VIMRUNTIME to the library
-local lua_versions = vim.fn.glob(vim.fn.expand("~/.luarocks/share/lua/5.*"), false, true)
+-- Neovim's runtime, every vim.pack plugin, and luarocks modules
 local library = { vim.env.VIMRUNTIME }
-vim.list_extend(library, lua_versions)
+vim.list_extend(library, vim.fn.glob(vim.fn.stdpath("data") .. "/site/pack/*/*/*", false, true))
+vim.list_extend(library, vim.fn.glob(vim.fn.expand("~/.luarocks/share/lua/5.*"), false, true))
 
 return {
 	settings = {
-		Lua = {
+		emmylua = {
 			diagnostics = {
 				disable = { "undefined-global" },
 			},

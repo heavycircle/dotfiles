@@ -1,2 +1,2 @@
-vim.wo.spell = true
-vim.wo.wrap = true
+vim.wo[0][0].spell = true
+vim.wo[0][0].wrap = true

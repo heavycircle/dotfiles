@@ -1,38 +1,33 @@
-local hooks = function(ev)
-	local name, kind = ev.data.spec.name, ev.data.kind
+local util = require("gapped.util")
 
-	-- Run build script after plugin's code has changed
-	if name == "blink.cmp" and (kind == "install" or kind == "update") then
-		local obj = vim.system({ "cargo", "build", "--release" }, { cwd = ev.data.path }):wait()
-		if obj.code == 0 then
-			vim.notify("Building blink.cmp done", vim.log.levels.INFO)
-		else
-			vim.notify("Building blink.cmp failed", vim.log.levels.ERROR)
-		end
-	end
-end
-
-vim.api.nvim_create_autocmd("PackChanged", { callback = hooks })
-
-vim.pack.add({ "https://github.com/saghen/blink.lib", "https://github.com/saghen/blink.cmp" })
-require("gapped.plugins.luasnip")
+vim.pack.add({ util.url .. "saghen/blink.lib", util.url .. "saghen/blink.cmp" })
 
 local cmp = require("blink.cmp")
-cmp.build():pwait()
+
+-- Builds in the background only when no library exists for blink's current commit (first install,
+-- or after an update); the Lua matcher covers until it is done.
+if not cmp.library_available() then
+	vim.notify("blink.cmp: building fuzzy library in the background")
+	cmp.build()
+		:map(function()
+			require("blink.cmp.fuzzy").set_implementation("rust")
+			vim.notify("blink.cmp: fuzzy library built")
+		end)
+		:catch(function()
+			vim.notify("blink.cmp: build failed, see :BlinkCmp build-log", vim.log.levels.ERROR)
+		end)
+end
+
 cmp.setup({
 	keymap = {
 		preset = "default",
 		["<Up>"] = { "select_prev", "fallback" },
 		["<Down>"] = { "select_next", "fallback" },
 		["<C-e>"] = { "accept" },
+		["<C-k>"] = { "snippet_backward", "show_signature", "hide_signature", "fallback" },
 	},
-	appearance = { nerd_font_variant = "mono" },
 	completion = {
-		accept = {
-			auto_brackets = { enabled = true },
-		},
 		menu = {
-			border = vim.o.winborder ~= "" and vim.o.winborder or "single",
 			winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder,CursorLine:BlinkCmpMenuSelection",
 			draw = {
 				columns = {
@@ -67,11 +62,10 @@ cmp.setup({
 		documentation = {
 			auto_show = true,
 			auto_show_delay_ms = 500,
-			window = { border = vim.o.winborder ~= "" and vim.o.winborder or "single" },
 		},
-		ghost_text = { enabled = true },
+		-- Multi-line items would push the following lines down; preview their first line only
+		ghost_text = { enabled = true, show_first_line_only = true },
 	},
-	signature = { enabled = true, window = { border = vim.o.winborder ~= "" and vim.o.winborder or "single" } },
-	sources = { default = { "lsp", "path", "snippets", "buffer" } },
-	snippets = { preset = "luasnip" },
+	fuzzy = { implementation = "prefer_rust" },
+	signature = { enabled = true },
 })

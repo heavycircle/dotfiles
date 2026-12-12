@@ -3,14 +3,6 @@
 -- Keep cursor positioning when using J and K
 vim.keymap.set("n", "J", "mzJ`z")
 
--- Keep cursor mid-page when page up/down
-vim.keymap.set("n", "<C-d>", "<C-d>zz")
-vim.keymap.set("n", "<C-u>", "<C-u>zz")
-
--- Keep cursor mid-page when searching
-vim.keymap.set("n", "N", "Nzzzv")
-vim.keymap.set("n", "n", "nzzzv")
-
 -- Better indenting
 vim.keymap.set("v", "<", "<gv")
 vim.keymap.set("v", ">", ">gv")
@@ -25,10 +17,6 @@ vim.keymap.set("v", "K", ":m <-2<CR>gv=gv")
 -- Keep clipboard when pasting with <leader>
 vim.keymap.set("x", "<leader>p", '"_dp')
 vim.keymap.set({ "x", "v" }, "<leader>d", '"_d')
-
--- Accepting autocomplete
-vim.keymap.set("i", "<C-Space>", "<C-x><C-o>", { noremap = true })
-vim.keymap.set("i", "<C-e>", "<C-e>", { noremap = true })
 
 -- Highlight end-of-line
 vim.keymap.set("n", "T", "v$h")
@@ -52,18 +40,14 @@ local toggle_format_on_save = function()
 	vim.notify("Format on save: " .. (vim.g.disable_autoformat and "off" or "on"))
 end
 
--- Non-traditional
-vim.keymap.set("n", "K", "<CMD>lua vim.lsp.buf.hover()<CR>", { desc = "LSP: Code Actions" })
-vim.keymap.set("i", "<C-k>", "<CMD>lua vim.lsp.buf.signature_help()<CR>", { desc = "LSP: Signature Help" })
-
 -- b: Buffer
 map_normal("bd", "<CMD>bd<CR>", "Buffer: Delete")
 map_normal("bs", new_scratch, "Buffer: Scratch")
 
 -- c: Code
 map_normal("ca", "<CMD>lua vim.lsp.buf.code_action()<CR>", "LSP: Code Actions")
-map_normal("cd", "<CMD>lua vim.lsp.buf.definition()<CR>", "LSP: Goto Implementation")
-map_normal("cD", "<CMD>lua vim.lsp.buf.implementation()<CR>", "LSP: Goto Definition")
+map_normal("cd", "<CMD>lua vim.lsp.buf.definition()<CR>", "LSP: Goto Definition")
+map_normal("cD", "<CMD>lua vim.lsp.buf.implementation()<CR>", "LSP: Goto Implementation")
 map_normal("cf", "<CMD>lua require('conform').format()<CR>", "LSP: Format")
 map_normal("cF", toggle_format_on_save, "LSP: Toggle Format on Save")
 map_normal("cg", "<CMD>lua require('neogen').generate()<CR>", "LSP: Generate Comment")
@@ -72,9 +56,9 @@ map_normal("ci", "<CMD>lua vim.lsp.buf.incoming_calls()<CR>", "LSP: Incoming Cal
 map_normal("cn", "<CMD>lua vim.lsp.buf.rename()<CR>", "LSP: Rename")
 map_normal("co", "<CMD>lua vim.lsp.buf.outgoing_calls()<CR>", "LSP: Outgoing Calls")
 map_normal("cq", toggle_inlay_hints, "LSP: Toggle Inlay Hints")
-map_normal("cr", "<CMD>lua vim.lsp.buf.references()<CR>", "LSP: References")
-map_normal("cs", "<CMD>lua vim.lsp.buf.document_symbol()<CR>", "LSP: Document Symbols")
-map_normal("cS", "<CMD>lua vim.lsp.buf.workspace_symbol()<CR>", "LSP: Workspace Symbols")
+map_normal("cr", "<CMD>Pick lsp scope='references'<CR>", "LSP: References")
+map_normal("cs", "<CMD>Pick lsp scope='document_symbol'<CR>", "LSP: Document Symbols")
+map_normal("cS", "<CMD>Pick lsp scope='workspace_symbol_live'<CR>", "LSP: Workspace Symbols")
 map_normal("ct", "<CMD>lua vim.lsp.buf.type_definition()<CR>", "LSP: Type Definition")
 map_normal("cx", "<CMD>lua vim.diagnostic.open_float()<CR>", "LSP: Diagnostics")
 
@@ -98,19 +82,44 @@ map_normal("dw", "<CMD>lua require('dap.ui.widgets').hover()<CR>", "DAP: Widgets
 map_normal("du", "<CMD>lua require('dapui').toggle()<CR>", "DAP: Toggle UI")
 
 -- e: Explorer
-map_normal("e", "<CMD>lua require('oil').open_float()<CR>", "Explorer")
+map_normal("e", function()
+	if MiniFiles.close() then
+		return
+	end
+	local path = vim.api.nvim_buf_get_name(0)
+	MiniFiles.open(vim.uv.fs_stat(path) and path or nil, false)
+end, "Explorer")
 
 -- f: Find
-map_normal("ff", "<CMD>Telescope find_files<CR>", "Find: Files")
-map_normal("fg", "<CMD>Telescope live_grep<CR>", "Find: Grep String")
-map_normal("fG", "<CMD>Telescope grep_string<CR>", "Find: Grep Word")
-map_normal("fh", "<CMD>Telescope help_tags<CR>", "Find: Files")
-map_normal("fk", "<CMD>Telescope keymaps<CR>", "Find: Keymaps")
-map_normal("fm", "<CMD>Telescope man_pages<CR>", "Find: Man Pages")
-map_normal("fo", "<CMD>Telescope oldfiles<CR>", "Find: Recent Files")
-map_normal("fr", "<CMD>Telescope resume<CR>", "Find: Resume")
+map_normal("fb", "<CMD>Pick buffers<CR>", "Find: Buffers")
+map_normal("fc", "<CMD>Pick colorschemes<CR>", "Find: Colorscheme")
+map_normal("fd", "<CMD>Pick diagnostic<CR>", "Find: Diagnostics")
+map_normal("ff", "<CMD>Pick files<CR>", "Find: Files")
+map_normal("fg", "<CMD>Pick grep_live<CR>", "Find: Grep String")
+map_normal("fG", "<CMD>Pick grep pattern='<cword>'<CR>", "Find: Grep Word")
+map_normal("fh", "<CMD>Pick help<CR>", "Find: Help")
+map_normal("fk", "<CMD>Pick keymaps<CR>", "Find: Keymaps")
+map_normal("fm", "<CMD>Pick manpages<CR>", "Find: Man Pages")
+map_normal("fo", "<CMD>Pick oldfiles<CR>", "Find: Recent Files")
+map_normal("fr", "<CMD>Pick resume<CR>", "Find: Resume")
+
+-- p: Packages (`vim.pack.add()` calls in the config are the source of truth; :restart after editing them)
+map_normal("pd", ":packdel ", "Pack: Delete")
+map_normal("ps", "<CMD>packdel ++all | packupdate ++lockfile<CR>", "Pack: Sync to Config and Lockfile")
+map_normal("pu", "<CMD>packupdate<CR>", "Pack: Update")
+
+-- q: Quickfix
+map_normal("q", function()
+	vim.cmd(vim.fn.getqflist({ winid = 0 }).winid ~= 0 and "cclose" or "copen")
+end, "Quickfix: Toggle")
+
+-- u: Undo tree
+map_normal("u", "<CMD>Undotree<CR>", "Undo Tree")
 
 -- g: Git
-map_normal("gb", "<CMD>Telescope git_branches<CR>", "Git: Branches")
-map_normal("gc", "<CMD>Telescope git_commits<CR>", "Git: Commits")
-map_normal("gs", "<CMD>Telescope git_status<CR>", "Git: Status")
+map_normal("gb", "<CMD>Pick git_branches<CR>", "Git: Branches")
+map_normal("gc", "<CMD>Pick git_commits<CR>", "Git: Commits")
+map_normal("gC", "<CMD>Pick git_commits path='%'<CR>", "Git: File Commits")
+map_normal("gd", "<CMD>lua MiniDiff.toggle_overlay()<CR>", "Git: Toggle Diff Overlay")
+map_normal("gl", "<CMD>lua MiniGit.show_at_cursor()<CR>", "Git: Line History")
+map_normal("gs", "<CMD>Pick git_hunks<CR>", "Git: Changed Hunks")

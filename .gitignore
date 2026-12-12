@@ -3,6 +3,8 @@ config/ghidra/ghidra_*_PUBLIC/
 
 # Submodules
 config/obsidian/plugins/
+config/wezterm/resurrect.wezterm/
+!config/wezterm/resurrect.wezterm/init.lua
 
 # Symlinks
 config/theme/current

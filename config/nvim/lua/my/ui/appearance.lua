@@ -1,5 +1,8 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
+---Update a highlight group.
+---@param group string Name of the group to edit.
+---@param opts vim.api.keyset.get_highlight New highlight options.
 local function update_hl(group, opts)
 	local cur_hl = vim.api.nvim_get_hl(0, { name = group, link = false, create = false })
 	local new_hl = vim.tbl_extend("force", cur_hl, opts)

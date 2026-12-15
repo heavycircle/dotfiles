@@ -1,4 +1,4 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 vim.pack.add({
 	util.url .. "nvim-neotest/nvim-nio",
@@ -7,7 +7,7 @@ vim.pack.add({
 	util.url .. "rcarriga/nvim-dap-ui",
 })
 
-local dap, dapui = require("dap"), require("dapui")
+local dap, dapui = require("my.plugins.dap"), require("dapui")
 dap.listeners.before.attach.dapui_config = function()
 	dapui.open()
 end

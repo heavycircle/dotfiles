@@ -23,6 +23,10 @@ vim.keymap.set("n", "T", "v$h")
 
 -- Leader Keymaps ----------------------------------------------
 
+---Make a keymap in normal mode following <leader>.
+---@param suffix string Keymap to create.
+---@param cmd function|string Callback function.
+---@param desc string Description of the keymap (for mini.clue).
 local map_normal = function(suffix, cmd, desc)
 	vim.keymap.set("n", "<leader>" .. suffix, cmd, { desc = desc })
 end
@@ -103,7 +107,15 @@ map_normal("fm", "<CMD>Pick manpages<CR>", "Find: Man Pages")
 map_normal("fo", "<CMD>Pick oldfiles<CR>", "Find: Recent Files")
 map_normal("fr", "<CMD>Pick resume<CR>", "Find: Resume")
 
--- p: Packages (`vim.pack.add()` calls in the config are the source of truth; :restart after editing them)
+-- g: Git
+map_normal("gb", "<CMD>Pick git_branches<CR>", "Git: Branches")
+map_normal("gc", "<CMD>Pick git_commits<CR>", "Git: Commits")
+map_normal("gC", "<CMD>Pick git_commits path='%'<CR>", "Git: File Commits")
+map_normal("gd", "<CMD>lua MiniDiff.toggle_overlay()<CR>", "Git: Toggle Diff Overlay")
+map_normal("gl", "<CMD>lua MiniGit.show_at_cursor()<CR>", "Git: Line History")
+map_normal("gs", "<CMD>Pick git_hunks<CR>", "Git: Changed Hunks")
+
+-- p: Packages
 map_normal("pd", ":packdel ", "Pack: Delete")
 map_normal("ps", "<CMD>packdel ++all | packupdate ++lockfile<CR>", "Pack: Sync to Config and Lockfile")
 map_normal("pu", "<CMD>packupdate<CR>", "Pack: Update")
@@ -115,11 +127,3 @@ end, "Quickfix: Toggle")
 
 -- u: Undo tree
 map_normal("u", "<CMD>Undotree<CR>", "Undo Tree")
-
--- g: Git
-map_normal("gb", "<CMD>Pick git_branches<CR>", "Git: Branches")
-map_normal("gc", "<CMD>Pick git_commits<CR>", "Git: Commits")
-map_normal("gC", "<CMD>Pick git_commits path='%'<CR>", "Git: File Commits")
-map_normal("gd", "<CMD>lua MiniDiff.toggle_overlay()<CR>", "Git: Toggle Diff Overlay")
-map_normal("gl", "<CMD>lua MiniGit.show_at_cursor()<CR>", "Git: Line History")
-map_normal("gs", "<CMD>Pick git_hunks<CR>", "Git: Changed Hunks")

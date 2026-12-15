@@ -1,11 +1,11 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 vim.api.nvim_create_user_command("W", "w", {})
+vim.api.nvim_create_user_command("Q", "q", {})
 
 util.new_autocmd("TextPutPost", "*", function()
 	vim.hl.hl_op()
 end, "Highlight Pasted Text")
-vim.api.nvim_create_user_command("Q", "q", {})
 
 -- Read-only windows close with `q` instead of starting a macro recording
 util.new_autocmd("FileType", { "help", "qf", "dap-float" }, function(ev)

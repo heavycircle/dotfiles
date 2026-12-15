@@ -1,4 +1,4 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 vim.pack.add({ util.url .. "saghen/blink.lib", util.url .. "saghen/blink.cmp" })
 

@@ -1,19 +1,20 @@
 vim.loader.enable() -- Cache compiled Lua modules (~20% faster startup)
 
--- Everything here runs before project `.nvim.lua` files (`:h startup`), so those override it
-require("gapped.options")
-require("gapped.keymaps")
-require("gapped.autocmds")
-require("gapped.mini")
+-- Everything here runs before project `.nvim.lua` files.
 
-require("gapped.ui.appearance")
-require("gapped.ui.colorscheme")
-require("gapped.ui.diagnostics")
+require("my.options")
+require("my.keymaps")
+require("my.autocmds")
+require("my.mini")
 
-require("gapped.plugins.treesitter")
-require("gapped.plugins.dap")
-require("gapped.plugins.lsp")
+require("my.ui.appearance")
+require("my.ui.colorscheme")
+require("my.ui.diagnostics")
 
-require("gapped.plugins.autocomplete")
-require("gapped.plugins.docs")
-require("gapped.plugins.format")
+require("my.plugins.treesitter")
+require("my.plugins.dap")
+require("my.plugins.lsp")
+
+require("my.plugins.autocomplete")
+require("my.plugins.docs")
+require("my.plugins.format")

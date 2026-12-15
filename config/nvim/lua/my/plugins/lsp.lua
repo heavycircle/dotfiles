@@ -1,9 +1,8 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 vim.pack.add({ util.url .. "neovim/nvim-lspconfig" })
-require("gapped.plugins.autocomplete")
+require("my.plugins.autocomplete")
 
--- Each server's binary must be on $PATH
 -- stylua: ignore start
 local servers = {
 	"bashls",     -- bun add -g bash-language-server

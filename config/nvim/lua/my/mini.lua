@@ -1,4 +1,4 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 vim.pack.add({ util.url .. "nvim-mini/mini.nvim" })
 
@@ -7,7 +7,7 @@ require("mini.basics").setup({
 	mappings = { windows = true, move_with_alt = true, search = true },
 })
 
--- mini.basics takes <C-l> for window nav, which hides the default |mcursor-clear|
+-- mini.basics takes <C-l> for window nav, which hides the default |mcursor-clear|.
 local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
 vim.keymap.set("n", "<C-l>", function()
 	if #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) == 0 then
@@ -50,17 +50,17 @@ ai.setup({
 		c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
 	},
 })
+
 require("mini.indentscope").setup()
 require("mini.pairs").setup({ modes = { insert = true, command = true, terminal = false } })
 require("mini.surround").setup()
 
--- Picker (replaces telescope); also backs vim.ui.select, so z=, :browse oldfiles, ... use it
--- <C-Space> is taken by the OS input-method switch
+-- <C-Space> is taken by the OS input-method switch.
 require("mini.pick").setup({ mappings = { refine = "<C-e>" } })
 vim.ui.select = MiniPick.ui_select
 
--- Statusline and git (replace lualine and gitsigns)
-local stl = require("mini.statusline")
+---Collect the Python virtual environment name.
+---@return string Name of the virtualenv, or Global.
 local python_venv = function()
 	if vim.bo.filetype ~= "python" then
 		return ""
@@ -68,7 +68,8 @@ local python_venv = function()
 	local venv = vim.env.VIRTUAL_ENV_PROMPT
 	return venv and ("(" .. vim.fn.fnamemodify(venv, ":t") .. ")") or "Global"
 end
--- mode | branch, diff | file .......... recording, diagnostics | venv, filetype | line:col
+
+local stl = require("mini.statusline")
 stl.setup({
 	content = {
 		active = function()
@@ -90,18 +91,21 @@ stl.setup({
 		end,
 	},
 })
+
 require("mini.git").setup()
 require("mini.diff").setup({ view = { style = "sign", signs = { add = "┃", change = "┃", delete = "_" } } })
 
--- File explorer (replaces oil): edit the listing like a buffer, then `=` or <C-s> applies it
 require("mini.files").setup({
 	mappings = { go_in_plus = "<CR>", go_out_plus = "-" },
 	windows = { preview = true, width_focus = 35, width_preview = 60 },
 })
+
+-- Provide a more similar experience to oil.nvim.
 util.new_autocmd("User", "MiniFilesBufferCreate", function(ev)
 	local buf = ev.data.buf_id
 	vim.keymap.set("n", "<Esc>", MiniFiles.close, { buffer = buf, desc = "Close explorer" })
 	vim.keymap.set("n", "<C-s>", MiniFiles.synchronize, { buffer = buf, desc = "Apply changes" })
+
 	-- Let :w apply the edits like oil
 	vim.bo[buf].buftype = "acwrite"
 	vim.api.nvim_create_autocmd("BufWriteCmd", {
@@ -112,12 +116,12 @@ util.new_autocmd("User", "MiniFilesBufferCreate", function(ev)
 		end,
 	})
 end, "Explorer Keymaps")
+
 -- The explorer redraws its own listing; only count the user's edits as unsaved
 util.new_autocmd("User", "MiniFilesBufferUpdate", function(ev)
 	vim.bo[ev.data.buf_id].modified = false
 end, "Explorer Modified State")
 
--- Key hints after a prefix (<Leader>, g, z, [, ], <C-w>, marks, registers)
 local clue = require("mini.clue")
 clue.setup({
 	triggers = {

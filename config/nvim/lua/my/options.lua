@@ -1,4 +1,4 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 -- stylua: ignore start
 
@@ -57,12 +57,14 @@ vim.o.pumborder      = vim.o.winborder     -- Use window border for completion
 
 -- Editing -----------------------------------------------------
 
+vim.cmd.packadd("nohlsearch")            -- Clear search highlight on idle/insert
+vim.cmd.packadd("nvim.undotree")         -- :Undotree
+
 util.set_indent(4)
+
 vim.o.formatoptions = "rqnl1j"           -- Improve comment editing
 vim.o.ignorecase    = true               -- Ignore case during search
 vim.o.smartcase     = true               -- Respect case if pattern has uppercase
-vim.cmd.packadd("nvim.undotree")         -- :Undotree
-vim.cmd.packadd("nohlsearch")            -- Clear search highlight on idle/insert
 vim.o.smartindent   = true               -- Smarter indenting
 vim.o.spelloptions  = "camel"            -- Treat camelCase as different words
 vim.o.virtualedit   = "block"            -- Allow going past line end in block
@@ -76,8 +78,7 @@ util.new_autocmd("FileType", "*", format_options, "Proper 'formatoptions'")
 vim.filetype.add({ extension = { notes = "notes" } })
 vim.treesitter.language.register("markdown", "notes")
 
--- Folding: zc/zo/za close/open/toggle, zM/zR all (the LSP's ranges replace treesitter's, see lsp.lua)
-
+-- Folding: Default keybinds.
 vim.o.foldmethod    = "expr"
 vim.o.foldexpr      = vim.treesitter.foldexpr
 vim.o.foldlevel     = 99                 -- Open files unfolded

@@ -1,4 +1,4 @@
-local util = require("gapped.util")
+local util = require("my.util")
 
 util.new_autocmd("PackChanged", "*", function(ev)
 	local name, kind = ev.data.spec.name, ev.data.kind
@@ -6,11 +6,12 @@ util.new_autocmd("PackChanged", "*", function(ev)
 		if not ev.data.active then
 			vim.cmd.packadd(name)
 		end
+
 		vim.cmd("TSUpdate")
 	end
 end, "Update Treesitter Parsers")
 
--- Fired by nvim-treesitter after it (re)loads its parser table, before any download
+-- Fired by nvim-treesitter after it (re)loads its parser table, before any download.
 util.new_autocmd("User", "TSUpdate", function()
 	for _, parser in pairs(require("nvim-treesitter.parsers")) do
 		local info = parser.install_info
@@ -37,6 +38,7 @@ local start = function(buf)
 	if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf) then
 		return false
 	end
+
 	-- Python's TS indent dedents to col 0 after a comprehension or comment that ends a block
 	if vim.bo[buf].filetype ~= "python" then
 		vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
@@ -50,6 +52,7 @@ util.new_autocmd("FileType", "*", function(ev)
 	if start(ev.buf) or not vim.list_contains(available, lang) then
 		return
 	end
+
 	ts.install(lang):await(vim.schedule_wrap(function(err, ok)
 		if err or not ok then
 			return vim.notify("Treesitter: failed to install " .. lang .. " (see :TSLog)", vim.log.levels.WARN)
